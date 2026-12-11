@@ -7,6 +7,7 @@
   },
   "scripts": {
     "dev": "concurrently --kill-others --names api,web \"node --env-file-if-exists=.env server/index.ts\" \"next dev --hostname 127.0.0.1\"",
+    "dev:local": "docker compose up -d --wait mongo mailpit && npm run dev",
     "test": "node --test server/*.test.ts",
     "migrate:sqlite": "node --env-file-if-exists=.env server/migrate-sqlite.ts",
     "check": "tsc --noEmit"

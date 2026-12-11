@@ -1,8 +1,18 @@
-# ViralLens document Q&A sample
+# ViralLens document Q&A
 
 This is a local TypeScript reference implementation for the ViralLens take-home. It uses Next.js and Tailwind CSS for the interface, Express for the API, MongoDB for persistence, and PDF.js for PDF extraction.
 
 ## Run locally
+
+Start with the [evaluator instructions](INSTRUCTIONS.md) for fresh setup, sample PDFs, and expected behavior. After configuring `.env` from [the template](.env.example) and running `npm ci`, one command starts Docker services and the app:
+
+```sh
+npm run dev:local
+```
+
+Open http://localhost:3000. Read your account verification code in [Mailpit](http://127.0.0.1:8025). [Watch the demo](demo/virallens-demo.mp4) or read the [AI setup notes](AI_NOTES.md).
+
+### Bring your own database or SMTP service
 
 Install Node.js 24 or later and start MongoDB or use an Atlas connection string. Create a local `.env` with your MongoDB and SMTP settings:
 
@@ -86,7 +96,7 @@ npm run check
 3. The API extracts text page by page. It uses local English OCR for up to eight image-only pages per PDF and keeps their original page numbers. MongoDB stores overlapping passages and metadata. Original PDF bytes are processed in memory.
 4. The API searches passages belonging to the signed-in account using keyword overlap and optional Gemini or Ollama embeddings. The response contains a filename, PDF page number, and passage or verified quote. When search finds no suitable passages, the API returns an insufficient-evidence message.
 5. Upload a newer file using **Replace**. Extraction finishes before an atomic MongoDB update swaps the old passages for the new ones. A failed replacement leaves the current revision searchable. A chat request checks its source revisions again before responding.
-6. **Delete** removes the document and its passages from the active database. The browser clears its in-memory transcript on library changes made in that tab. The app stores no server-side chat history.
+6. **Delete** removes the document and its passages from the active database. The browser clears its in-memory transcript after replacement or deletion in that tab. The app stores no server-side chat history.
 
 ## Scope and trade-offs
 
@@ -99,4 +109,8 @@ npm run check
 | Untrusted text | Document text goes to the model as data. The model has no tools. The server accepts only quotes from retrieved sources. | Embedded instructions can still bias which quote the model selects. |
 | Deletion | Removes the document and its embedded passages from the active MongoDB collection | Browser tabs can retain passages already displayed. Provider retention, backups, and filesystem copies require separate handling. |
 
-The main model prompt is in `server/retrieval.ts`. The AI development notes are in `AI_NOTES.md`.
+## The decision I would defend
+
+Model-assisted answers are **verified excerpts with page citations**. The model proposes a quote and a source number. The server checks that the quote occurs in that retrieved passage, allowing whitespace changes such as flattened PDF line breaks. This makes the result easier to audit when people use it for real decisions. The trade-off is less fluent synthesis, and a verified quote can still be irrelevant or taken out of context.
+
+OCR is limited to short English scans and preserves page numbers. Layout-aware table parsing, cross-turn chat history, and a production deployment are outside this local version. See the [AI setup notes](AI_NOTES.md) for the development workflow and a correction caught during verification.
