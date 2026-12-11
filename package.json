@@ -1,0 +1,39 @@
+{
+  "name": "virallens-sample",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "concurrently --kill-others --names api,web \"node --env-file-if-exists=.env server/index.ts\" \"next dev --hostname 127.0.0.1\"",
+    "test": "node --test server/*.test.ts",
+    "migrate:sqlite": "node --env-file-if-exists=.env server/migrate-sqlite.ts",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^0.1.100",
+    "@tailwindcss/postcss": "^4.1.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.7.6",
+    "jose": "^6.3.1",
+    "mongodb": "^7.10.0",
+    "next": "^16.0.0",
+    "nodemailer": "^8.0.11",
+    "pdfjs-dist": "^5.4.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tailwindcss": "^4.1.0",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "@types/nodemailer": "^8.0.2",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "concurrently": "^9.0.0",
+    "typescript": "^5.9.0"
+  }
+}
